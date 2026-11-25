@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Doraemon: Gadget Rush</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="craft-desk">
+    <main class="diorama-frame" id="dioramaFrame">
+      <!-- Scissor-cut corner accents -->
+      <span class="scissor-mark top-left" aria-hidden="true">✂</span>
+      <span class="scissor-mark bottom-right" aria-hidden="true">✂</span>
+
+      <!-- Active HUD -->
+      <header class="hud" id="hud" aria-live="polite">
+        <div class="hud-left">
+          <div class="hud-pill score-pill">
+            <span class="hud-label">SCORE</span>
+            <span class="hud-value" id="scoreValue">0</span>
+          </div>
+          <div class="hud-pill best-pill">
+            <span class="hud-label">BEST</span>
+            <span class="hud-value" id="bestValue">0</span>
+          </div>
+          <div class="hud-pill dorayaki-pill" title="Dorayaki Collected">
+            <span class="dorayaki-icon" aria-hidden="true"></span>
+            <span class="hud-value" id="dorayakiHudValue">0</span>
+          </div>
+        </div>
+
+        <div class="hud-center">
+          <div class="gadget-bar-wrap hidden" id="gadgetBarWrap">
+            <span class="gadget-badge" id="gadgetBadge">GADGET</span>
+            <div class="gadget-track">
+              <div class="gadget-fill" id="gadgetFill"></div>
+            </div>
+            <span class="gadget-time" id="gadgetTime">4.0s</span>
+          </div>
+        </div>
+
+        <div class="hud-right">
+          <button
+            type="button"
+            class="icon-btn"
+            id="muteBtn"
+            aria-label="Toggle Sound"
+            title="Mute / Unmute Sound (M)"
+          >
+            <span id="muteIcon">🔊</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Game Canvas -->
+      <div class="canvas-stage" id="canvasStage">
+        <canvas id="gameCanvas" width="960" height="540" aria-label="Doraemon: Gadget Rush game canvas"></canvas>
+
+        <!-- Start Screen Overlay -->
+        <section class="overlay-screen" id="startScreen">
+          <div class="cardboard-card">
+            <div class="tape-strip tape-top" aria-hidden="true"></div>
+            <div class="title-tag">4D POCKET EDITION</div>
+            <h1 class="game-title">
+              <span class="title-blue">Doraemon:</span>
+              <span class="title-red">Gadget Rush</span>
+            </h1>
+            <p class="controls-line">
+              Hold <strong>Space</strong>, <strong>Up Arrow</strong>, or <strong>Click / Touch</strong> to fly with the Take-copter — release to glide down!
+            </p>
+            <div class="legend-row">
+              <span class="legend-chip"><i class="dot dot-dorayaki"></i>Dorayaki +10</span>
+              <span class="legend-chip"><i class="dot dot-bell"></i>Bell +50</span>
+              <span class="legend-chip"><i class="dot dot-gadget"></i>4D Gadgets</span>
+            </div>
+            <div class="high-score-banner">
+              <span>HIGH SCORE</span>
+              <strong id="startBestValue">0</strong>
+            </div>
+            <button type="button" class="cta-btn" id="startBtn">Start Rush</button>
+          </div>
+        </section>
+
+        <!-- Game Over Overlay -->
+        <section class="overlay-screen hidden" id="gameOverScreen">
+          <div class="cardboard-card gameover-card">
+            <div class="tape-strip tape-top" aria-hidden="true"></div>
+            <div class="new-best-ribbon hidden" id="newBestBadge">★ NEW BEST SCORE! ★</div>
+            <h2 class="gameover-title">Run Complete!</h2>
+            <div class="stats-grid">
+              <div class="stat-box">
+                <span class="stat-label">FINAL SCORE</span>
+                <strong class="stat-num" id="finalScoreValue">0</strong>
+              </div>
+              <div class="stat-box">
+                <span class="stat-label">DORAYAKI</span>
+                <strong class="stat-num" id="finalDorayakiValue">0</strong>
+              </div>
+              <div class="stat-box">
+                <span class="stat-label">BEST SCORE</span>
+                <strong class="stat-num" id="finalBestValue">0</strong>
+              </div>
+            </div>
+            <button type="button" class="cta-btn" id="playAgainBtn">Play Again</button>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
