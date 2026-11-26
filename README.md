@@ -9,13 +9,13 @@ A playable 2D side-scrolling endless runner browser game built with HTML5 Canvas
 - **Collectibles:**
   - **Dorayaki:** `+10` points (spawned in arcs and trails).
   - **Golden Bell:** `+50` bonus points.
-- **Obstacles:** Cardboard-cutout hazards including the Loud Bully, Angry Dog, Giant Toy Dinosaur, flying Toy Pterodactyl, and Stacked Concrete Pipes.
+- **Obstacles:** Cardboard-cutout hazards including the Loud Bully, Angry Dog (faster ground sprints), Giant Toy Dinosaur, swooping Flying Toy Pterodactyl, Stacked Concrete Pipes, **Pipe Gates** (upper/lower gap challenges with Golden Bells inside), and **Ground + Air Combo** waves.
 - **4D-Pocket Gadgets (Power-ups):**
-  - **Take-copter Boost:** 4 seconds of high-speed flight and invincibility that smashes through obstacles.
+  - **Take-copter Boost:** 4 seconds of high-speed flight and invincibility that smashes through obstacles (`+25 SMASH!` bonus each).
   - **Anywhere Door:** Opens a pink portal warp and converts nearby obstacles into Dorayaki.
   - **Big Light Shield Bubble:** Surrounds the player in a protective blue energy bubble that absorbs one hit.
 - **Synthesized Retro Audio:** Pure Web Audio API sound effects (propeller hum, Dorayaki combo chimes, bell ding, gadget fanfares, shield break, and game over) with a mute toggle (`M` or HUD button).
-- **Progression & Persistence:** Smooth speed/difficulty scaling, responsive HiDPI canvas scaling for desktop and mobile, and automatic high-score saving in `localStorage`.
+- **Progression & Persistence:** Brisk arcade speed scaling (`SPEED UP!` milestones every 300 points with high-speed rush lines), responsive HiDPI canvas scaling for desktop and mobile, and automatic high-score saving in `localStorage`.
 
 ## Controls
 

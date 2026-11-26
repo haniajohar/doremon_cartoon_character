@@ -9,13 +9,13 @@
   const GROUND_Y = 468;
   const CEILING_Y = 34;
 
-  const GRAVITY = 1280;
-  const THRUST_ACCEL = 2350;
-  const MAX_FALL_SPEED = 540;
-  const MAX_RISE_SPEED = -430;
+  const GRAVITY = 1440;
+  const THRUST_ACCEL = 2580;
+  const MAX_FALL_SPEED = 590;
+  const MAX_RISE_SPEED = -475;
 
-  const BASE_SCROLL_SPEED = 295;
-  const MAX_SCROLL_SPEED = 610;
+  const BASE_SCROLL_SPEED = 340;
+  const MAX_SCROLL_SPEED = 750;
   const BOOST_MULTIPLIER = 1.75;
   const BOOST_DURATION = 4.0;
   const DOOR_EFFECT_DURATION = 1.4;
@@ -1497,9 +1497,10 @@
       this.particles = [];
       this.popups = [];
 
-      this.nextObstacleTimer = 1.0;
-      this.nextGadgetTimer = 7.5;
+      this.nextObstacleTimer = 0.72;
+      this.nextGadgetTimer = 9.0;
       this.lastGadgetKind = 'shield';
+      this.lastSpeedMilestone = 0;
       this.screenShake = 0;
       this.doorFlash = 0;
 
@@ -1645,8 +1646,9 @@
       this.particles = [];
       this.popups = [];
 
-      this.nextObstacleTimer = 0.9;
-      this.nextGadgetTimer = 6.8;
+      this.nextObstacleTimer = 0.72;
+      this.nextGadgetTimer = 9.0;
+      this.lastSpeedMilestone = 0;
       this.screenShake = 0;
       this.doorFlash = 0;
 
@@ -1704,10 +1706,10 @@
     // Spawning Logic (Patterns, Obstacles, Collectibles, Gadgets)
     // =========================================================================
     spawnObstacleWave() {
-      const difficulty = clamp((this.score - 40) / 1400, 0, 1);
+      const difficulty = clamp((this.score - 20) / 1300, 0, 1);
       const roll = Math.random();
 
-      if (roll < 0.28) {
+      if (roll < 0.22) {
         // Stacked concrete pipes on ground (fly over!) + Dorayaki arc above
         const pipeRadius = 21;
         const w = pipeRadius * 4 + 8;
@@ -1737,13 +1739,57 @@
             phase: i * 0.5,
           });
         }
-      } else if (roll < 0.46 && difficulty > 0.12) {
+      } else if (roll < 0.38 && difficulty > 0.14) {
+        // Pipe Gate: Upper & Lower stacked pipes creating a tight mid-air gap!
+        const pipeRadius = 20;
+        const gapSize = clamp(162 - difficulty * 26, 134, 162);
+        const gapCenter = randRange(185, GROUND_Y - 145);
+        const topBottom = gapCenter - gapSize / 2;
+        const botTop = gapCenter + gapSize / 2;
+        const ox = LOGICAL_WIDTH + 45;
+
+        // Lower pipe stack
+        const lowW = pipeRadius * 2 + 6;
+        const lowH = Math.max(46, GROUND_Y - botTop);
+        this.obstacles.push({
+          kind: 'pipes',
+          layout: 'vertical',
+          pipeRadius,
+          x: ox,
+          y: GROUND_Y - lowH,
+          w: lowW,
+          h: lowH,
+          phase: Math.random() * 6,
+        });
+
+        // Upper suspended pipe stack
+        const upH = pipeRadius * 4 + 6;
+        this.obstacles.push({
+          kind: 'pipes',
+          layout: 'vertical',
+          pipeRadius,
+          x: ox,
+          y: topBottom - upH,
+          w: lowW,
+          h: upH,
+          phase: Math.random() * 6,
+        });
+
+        // Reward Golden Bell right inside the gate
+        this.collectibles.push({
+          kind: 'bell',
+          x: ox + lowW / 2,
+          y: gapCenter,
+          r: 16,
+          phase: Math.random() * 6,
+        });
+      } else if (roll < 0.52 && difficulty > 0.08) {
         // Elevated mid-air 2-pipe stack (fly over OR weave under!)
         const pipeRadius = 21;
         const w = pipeRadius * 2 + 6;
         const h = pipeRadius * 4.2 + 6;
         const ox = LOGICAL_WIDTH + 40;
-        const oy = randRange(155, 225);
+        const oy = randRange(150, 235);
 
         this.obstacles.push({
           kind: 'pipes',
@@ -1756,7 +1802,6 @@
           phase: Math.random() * 6,
         });
 
-        // Trail either above or below
         const goBelow = oy > 185;
         const trailY = goBelow ? GROUND_Y - 56 : oy - 54;
         for (let i = 0; i < 4; i++) {
@@ -1768,8 +1813,8 @@
             phase: i * 0.4,
           });
         }
-      } else if (roll < 0.64) {
-        // Loud Bully (ground or mid-hop hazard)
+      } else if (roll < 0.66) {
+        // Loud Bully (ground hazard; paired with a high flying dino at higher difficulty)
         const ox = LOGICAL_WIDTH + 40;
         const oy = GROUND_Y - 68;
         this.obstacles.push({
@@ -1780,8 +1825,22 @@
           h: 66,
           phase: Math.random() * 6,
         });
-        this.spawnCollectibleTrail(ox + 18, oy - 74, 3);
-      } else if (roll < 0.82) {
+        if (difficulty > 0.22 && Math.random() < 0.65) {
+          const flyY = randRange(130, 215);
+          this.obstacles.push({
+            kind: 'flydino',
+            x: ox + 175,
+            y: flyY,
+            w: 56,
+            h: 36,
+            baseY: flyY,
+            phase: Math.random() * 6,
+          });
+          this.spawnCollectibleTrail(ox + 90, GROUND_Y - 125, 3);
+        } else {
+          this.spawnCollectibleTrail(ox + 18, oy - 74, 3);
+        }
+      } else if (roll < 0.80) {
         // Angry Dog (fast ground hazard)
         const ox = LOGICAL_WIDTH + 40;
         const oy = GROUND_Y - 42;
@@ -1794,8 +1853,8 @@
           phase: Math.random() * 6,
         });
         this.spawnCollectibleTrail(ox + 10, GROUND_Y - 120, 4);
-      } else if (roll < 0.91) {
-        // Giant Toy Dinosaur (tall ground hazard)
+      } else if (roll < 0.90) {
+        // Giant Toy Dinosaur (tall ground hazard; staggered with mid-air dino later)
         const ox = LOGICAL_WIDTH + 40;
         const oy = GROUND_Y - 76;
         this.obstacles.push({
@@ -1806,11 +1865,21 @@
           h: 74,
           phase: Math.random() * 6,
         });
+        if (difficulty > 0.42 && Math.random() < 0.55) {
+          this.obstacles.push({
+            kind: 'dog',
+            x: ox + 210,
+            y: GROUND_Y - 42,
+            w: 50,
+            h: 40,
+            phase: Math.random() * 6,
+          });
+        }
         this.spawnCollectibleTrail(ox + 20, oy - 65, 3);
       } else {
-        // Flying Toy Pterodactyl Dinosaur (mid-air hazard)
+        // Flying Toy Pterodactyl Dinosaur (dynamic swooping mid-air hazard)
         const ox = LOGICAL_WIDTH + 40;
-        const oy = randRange(125, 295);
+        const oy = randRange(120, 305);
         this.obstacles.push({
           kind: 'flydino',
           x: ox,
@@ -1824,12 +1893,12 @@
         this.spawnCollectibleTrail(ox + 20, rewardY, 3);
       }
 
-      // Golden Bell occasional solo bonus in sky
-      if (Math.random() < 0.25) {
+      // Golden Bell occasional solo bonus in risky sky lanes
+      if (Math.random() < 0.24) {
         this.collectibles.push({
           kind: 'bell',
-          x: LOGICAL_WIDTH + 190,
-          y: randRange(90, 260),
+          x: LOGICAL_WIDTH + 195,
+          y: randRange(75, 250),
           r: 16,
           phase: Math.random() * 6,
         });
@@ -1881,7 +1950,7 @@
       } else if (kind === 'door') {
         // Anywhere Door: teleport safely forward, protect momentarily, convert hazards to Dorayaki!
         this.player.doorTimer = DOOR_EFFECT_DURATION;
-        this.player.invulnTimer = Math.max(this.player.invulnTimer, 1.3);
+        this.player.invulnTimer = Math.max(this.player.invulnTimer, 1.0);
         this.doorFlash = 0.45;
         this.addPopup(this.player.x + 20, this.player.y - 52, 'ANYWHERE DOOR!', '#db2777');
         this.spawnBurst(this.player.x, this.player.y, '#f472b6', 22);
@@ -1995,8 +2064,8 @@
       if (p.doorTimer > 0) p.doorTimer = Math.max(0, p.doorTimer - dt);
       if (p.invulnTimer > 0) p.invulnTimer = Math.max(0, p.invulnTimer - dt);
 
-      // Difficulty & speed curve
-      const difficulty = clamp(this.score / 1800, 0, 1);
+      // Difficulty & speed curve (ramps briskly for exciting arcade challenge)
+      const difficulty = clamp(this.score / 1350, 0, 1);
       const baseSpeed = BASE_SCROLL_SPEED + (MAX_SCROLL_SPEED - BASE_SCROLL_SPEED) * difficulty;
       const effectiveSpeed = p.boostTimer > 0 ? baseSpeed * BOOST_MULTIPLIER : baseSpeed;
       this.scrollSpeed = effectiveSpeed;
@@ -2006,6 +2075,12 @@
       const prevScoreInt = Math.floor(this.score);
       this.distanceScore += (effectiveSpeed * dt) * 0.055;
       this.score += (effectiveSpeed * dt) * 0.055;
+
+      const milestone = Math.floor(this.score / 300);
+      if (milestone > this.lastSpeedMilestone && milestone > 0) {
+        this.lastSpeedMilestone = milestone;
+        this.addPopup(LOGICAL_WIDTH * 0.5, 118, 'SPEED UP!', '#dc2626');
+      }
 
       // Player flight physics
       const thrusting = this.isInputHeld || p.boostTimer > 0;
@@ -2068,27 +2143,34 @@
       this.nextObstacleTimer -= dt;
       if (this.nextObstacleTimer <= 0) {
         this.spawnObstacleWave();
-        const minGap = 1.05 - difficulty * 0.36;
-        const maxGap = 1.72 - difficulty * 0.52;
+        const minGap = 0.85 - difficulty * 0.34;
+        const maxGap = 1.38 - difficulty * 0.50;
         const speedFactor = BASE_SCROLL_SPEED / effectiveSpeed;
-        this.nextObstacleTimer = randRange(minGap, maxGap) * Math.max(0.72, speedFactor);
+        this.nextObstacleTimer = randRange(minGap, maxGap) * Math.max(0.65, speedFactor);
       }
 
       this.nextGadgetTimer -= dt;
       if (this.nextGadgetTimer <= 0) {
         this.spawnGadgetCapsule();
-        this.nextGadgetTimer = randRange(9.5, 13.5);
+        this.nextGadgetTimer = randRange(11.5, 16.0);
       }
 
       // Update Obstacles & Check Collisions
-      const hitR = p.radius - 4; // Fair forgiving hitbox
+      const hitR = p.radius - 2.5;
       for (let i = this.obstacles.length - 1; i >= 0; i--) {
         const obs = this.obstacles[i];
-        const obsExtraSpeed = obs.kind === 'dog' ? 55 : obs.kind === 'flydino' ? 40 : 0;
+        const obsExtraSpeed =
+          obs.kind === 'dog'
+            ? 75 + difficulty * 55
+            : obs.kind === 'flydino'
+              ? 50 + difficulty * 45
+              : 0;
         obs.x -= (effectiveSpeed + obsExtraSpeed) * dt;
 
         if (obs.kind === 'flydino') {
-          obs.y = obs.baseY + Math.sin(this.timeSec * 3.8 + obs.phase) * 26;
+          const swoopAmp = 26 + difficulty * 16;
+          const swoopFreq = 3.8 + difficulty * 1.4;
+          obs.y = obs.baseY + Math.sin(this.timeSec * swoopFreq + obs.phase) * swoopAmp;
         }
 
         if (obs.x + obs.w < -120) {
@@ -2101,10 +2183,10 @@
           p.x,
           p.y,
           hitR,
-          obs.x + 5,
-          obs.y + 5,
-          obs.w - 10,
-          obs.h - 10
+          obs.x + 4,
+          obs.y + 4,
+          obs.w - 8,
+          obs.h - 8
         );
 
         if (collided) {
@@ -2121,7 +2203,7 @@
           } else if (p.shield) {
             // Big Light / Shield Bubble absorbs 1 obstacle hit
             p.shield = false;
-            p.invulnTimer = 1.1;
+            p.invulnTimer = 0.85;
             this.screenShake = 8;
             this.sound.playShieldBreak();
             this.spawnBurst(p.x, p.y, '#38bdf8', 20);
@@ -2348,6 +2430,23 @@
         ctx.save();
         ctx.fillStyle = this.kraftPattern;
         ctx.fillRect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT);
+        ctx.restore();
+      }
+
+      // High-speed anime rush lines at fast speeds or during Boost
+      if (this.state === 'PLAYING' && (this.scrollSpeed > 475 || this.player.boostTimer > 0)) {
+        const intensity = clamp((this.scrollSpeed - 455) / 320, 0.12, 0.55);
+        ctx.save();
+        ctx.strokeStyle = `rgba(255, 253, 245, ${intensity})`;
+        ctx.lineWidth = 2;
+        for (let i = 0; i < 8; i++) {
+          const ly = 42 + ((i * 63) % (GROUND_Y - 60));
+          const lx = LOGICAL_WIDTH - (((this.timeSec * 1400 + i * 190) % (LOGICAL_WIDTH + 220)));
+          ctx.beginPath();
+          ctx.moveTo(lx, ly);
+          ctx.lineTo(lx + 75 + (i % 3) * 35, ly);
+          ctx.stroke();
+        }
         ctx.restore();
       }
 

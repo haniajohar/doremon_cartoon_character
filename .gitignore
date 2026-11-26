@@ -1,6 +1,8 @@
 # OS generated files
 .DS_Store
+.DS_Store?
 Thumbs.db
+ehthumbs.db
 desktop.ini
 
 # Editors & IDEs
@@ -8,15 +10,25 @@ desktop.ini
 .idea/
 *.swp
 *.swo
+*.bak
+*.orig
 *~
 
 # Logs & temporary files
 *.log
+npm-debug.log*
+yarn-error.log*
+*.pid
+*.seed
 tmp/
 temp/
 
-# Optional local tooling / environment files
+# Optional local tooling, caches & environment files
 node_modules/
 dist/
+coverage/
+.cache/
+.parcel-cache/
+.vite/
 .env
 .env.*
